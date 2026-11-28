@@ -116,4 +116,9 @@ public class Arquivos {
 		}
 		return dir.delete();
 	}
+
+	public static void resetarInicializar() {
+		// TODO Auto-generated method stub
+		throw new UnsupportedOperationException("Unimplemented method 'resetarInicializar'");
+	}
 }

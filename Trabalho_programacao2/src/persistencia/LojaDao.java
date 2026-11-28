@@ -14,7 +14,6 @@ import modelo.Loja;
 
 public class LojaDao {
 
-	// grava a loja em um arquivo dados/lojas/<id>.txt
 	public static boolean salvar(Loja l) {
 		try {
 			ObjectOutputStream out =
@@ -35,7 +34,6 @@ public class LojaDao {
 		return true;
 	}
 
-	// lê todos os arquivos da pasta de lojas
 	public static List<Loja> listar() {
 		List<Loja> lojas = new ArrayList<Loja>();
 		File dir = new File(Arquivos.raizLojas); // pasta de lojas
@@ -52,7 +50,6 @@ public class LojaDao {
 		return lojas;
 	}
 
-	// abre um arquivo e devolve a loja que está dentro (ou null se der erro)
 	private static Loja leArquivoLoja(String arquivo) {
 		Loja l = null;
 		try {
@@ -82,7 +79,7 @@ public class LojaDao {
 	}
 
 	public static boolean atualizar(Loja l) {
-		return salvar(l); // grava por cima do arquivo antigo
+		return salvar(l); 
 	}
 
 	public static Loja buscaPorId(int id) {

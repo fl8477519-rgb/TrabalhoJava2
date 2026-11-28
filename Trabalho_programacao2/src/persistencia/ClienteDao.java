@@ -13,70 +13,70 @@ import java.util.List;
 import modelo.Cliente;
 
 public class ClienteDao {
-	public static boolean salvar(Cliente c) {
+	public static boolean salvar(Cliente cliente) {
 		try {
-			ObjectOutputStream out=
-					new ObjectOutputStream(
-							new FileOutputStream(
-									Arquivos.raizClientes+c.getId()+".txt"));
-		out.writeObject(c);//grava no arquivo
-		out.close();
+			ObjectOutputStream out = new ObjectOutputStream(
+					new FileOutputStream(
+							Arquivos.raizClientes + cliente.getId() + ".txt"));
+			out.writeObject(cliente);// grava no arquivo
+			out.close();
 		} catch (FileNotFoundException e) {
-			System.out.println("arquivo não encontrado");			
+			System.out.println("arquivo não encontrado");
 			e.printStackTrace();
 			return false;
-		} catch (IOException e) {	
+		} catch (IOException e) {
 			System.out.println("Falha ao acessar o arquivo");
 			e.printStackTrace();
 			return false;
 		}
-		return true;	
-	}
-	
-public static List<Cliente> listar() {
-	List<Cliente> clientes=new ArrayList<Cliente>();
-	File dir= new File(Arquivos.raizClientes); //pasta de clientes
-	String []arquivos=dir.list();
-	for(String arquivo:arquivos) {
-		Cliente c=leArquivoCliente(arquivo);
-		clientes.add(c);
-	}
-		return clientes;
+		return true;
 	}
 
-private static Cliente leArquivoCliente(String arquivo) {
-	Cliente c=new Cliente();
-	try {
-		ObjectInputStream in=
-				new ObjectInputStream(
-						new FileInputStream(Arquivos.raizClientes+arquivo));
-	 try {
-		c=(Cliente)in.readObject();
-	} catch (ClassNotFoundException e) {
-		System.out.println("Classe não encontrada!");
-		e.printStackTrace();
+	public static List<Cliente> listar() {
+		List<Cliente> lista = new ArrayList<Cliente>();
+		File dir = new File(Arquivos.raizClientes); // pasta
+		String[] arquivos = dir.list();
+		for (String arquivo : arquivos) {
+			Cliente cliente = leArquivoCliente(arquivo);
+			if (cliente != null) {
+				lista.add(cliente);
+			}
+		}
+		return lista;
 	}
-	} catch (FileNotFoundException e) {
-		System.out.println("Arquivo não encontrado");
-		e.printStackTrace();
-	} catch (IOException e) {
-		System.out.println("Falha ao acessar arquivo");
-		e.printStackTrace();
+
+	private static Cliente leArquivoCliente(String arquivo) {
+		Cliente cliente = null;
+		try {
+			ObjectInputStream in = new ObjectInputStream(
+					new FileInputStream(Arquivos.raizClientes + arquivo));
+			try {
+				cliente = (Cliente) in.readObject();
+			} catch (ClassNotFoundException e) {
+				System.out.println("Classe não encontrada!");
+				e.printStackTrace();
+			}
+			in.close();
+		} catch (FileNotFoundException e) {
+			System.out.println("Arquivo não encontrado");
+			e.printStackTrace();
+		} catch (IOException e) {
+			System.out.println("Falha ao acessar arquivo");
+			e.printStackTrace();
+		}
+		return cliente;
 	}
-	return c;
-}
+
 	public static boolean deletar(int id) {
 		File arquivo = new File(Arquivos.raizClientes + id + ".txt");
 		return arquivo.delete();
 	}
-	
-	public static boolean atualizar(Cliente c) {
-		return salvar(c);
+
+	public static boolean atualizar(Cliente cliente) {
+		return salvar(cliente);
 	}
-	
+
 	public static Cliente buscaPorId(int id) {
 		return leArquivoCliente(id + ".txt");
 	}
-
-
 }
