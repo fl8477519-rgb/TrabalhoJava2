@@ -16,23 +16,13 @@ import persistencia.ClienteDao;
 import persistencia.LojaDao;
 import persistencia.ProdutoDao;
 import persistencia.VendaDao;
-import util.Recursivo;
 
-/**
- * Classe principal da aplicação.
- * Responsável pelos menus, interação com o usuário e chamadas às operações de CRUD.
- */
 public class Main {
-	// Scanner único para leitura de dados do usuário
+
 	private static final Scanner SC = new Scanner(System.in);
 
-	/**
-	 * Método de entrada do sistema.
-	 * Inicializa arquivos, carrega dados e exibe o menu principal.
-	 */
 	public static void main(String[] args) {
 		try {
-			// Inicializa diretórios/arquivos e carrega dados ao iniciar (persistência)
 			Arquivos.inicializarDados();
 			ClienteDao.carregar();
 			ProdutoDao.carregar();
@@ -45,8 +35,7 @@ public class Main {
 		int opcao;
 		do {
 			mostrarMenuPrincipal();
-			// Uso de função recursiva para validação/repetição da leitura da opção
-			opcao = Recursivo.lerOpcaoRecursivo(SC, 0, 4, "Escolha uma opção: ");
+			opcao = lerOpcao(0, 4, "Escolha uma opção: ");
 
 			switch (opcao) {
 			case 1:
@@ -72,36 +61,33 @@ public class Main {
 		SC.close();
 	}
 
-	// Exibe o menu principal
 	private static void mostrarMenuPrincipal() {
-		System.out.println("\n========== SISTEMA DE GERENCIAMENTO ==========");
-		System.out.println("1 - Clientes");
-		System.out.println("2 - Produtos");
-		System.out.println("3 - Lojas");
-		System.out.println("4 - Vendas");
-		System.out.println("0 - Sair");
-		System.out.println("==============================================");
+		System.out.println("------------\n"
+				+ "1 - Clientes\n"
+				+ "2 - Produtos\n"
+				+ "3 - Lojas\n"
+				+ "4 - Vendas\n"
+				+ "0 - Sair");
 	}
 
-	// Exibe o submenu padrão de CRUD
 	private static void mostrarSubmenu(String titulo) {
-		System.out.println("\n---------- " + titulo + " ----------");
-		System.out.println("1 - Cadastrar");
-		System.out.println("2 - Listar");
-		System.out.println("3 - Buscar");
-		System.out.println("4 - Atualizar");
-		System.out.println("5 - Remover");
-		System.out.println("0 - Voltar");
+		System.out.println(titulo);
+		System.out.println("-------------\n"
+				+ "1 - Cadastrar\n"
+				+ "2 - Listar\n"
+				+ "3 - Buscar\n"
+				+ "4 - Atualizar\n"
+				+ "5 - Remover\n"
+				+ "0 - Voltar");
 	}
 
-	// ========================= CLIENTES =========================
+	// ================= CLIENTES =================
 
-	// Controla o submenu de clientes
 	private static void menuClientes() {
 		int opcao;
 		do {
 			mostrarSubmenu("CLIENTES");
-			opcao = Recursivo.lerOpcaoRecursivo(SC, 0, 5, "Escolha uma opção: ");
+			opcao = lerOpcao(0, 5, "Escolha uma opção: ");
 			switch (opcao) {
 			case 1:
 				cadastrarCliente();
@@ -127,7 +113,6 @@ public class Main {
 		} while (opcao != 0);
 	}
 
-	// Cadastra um novo cliente
 	private static void cadastrarCliente() {
 		try {
 			System.out.println("\n--- Cadastro de Cliente ---");
@@ -152,27 +137,18 @@ public class Main {
 		}
 	}
 
-	// Lista todos os clientes cadastrados
 	private static void listarClientes() {
 		List<Cliente> clientes = ClienteDao.readAll();
 		if (clientes.isEmpty()) {
 			System.out.println("Nenhum cliente cadastrado.");
 		} else {
 			System.out.println("\n--- Lista de Clientes ---");
-			listarClientesRecursivo(clientes, 0); // Listagem recursiva
+			for (Cliente cliente : clientes) {
+				System.out.println(cliente);
+			}
 		}
 	}
 
-	// Método recursivo para listar clientes (demonstra recursividade na listagem)
-	private static void listarClientesRecursivo(List<Cliente> clientes, int indice) {
-		if (indice >= clientes.size()) {
-			return; // Caso base
-		}
-		System.out.println(clientes.get(indice));
-		listarClientesRecursivo(clientes, indice + 1); // Chamada recursiva
-	}
-
-	// Busca um cliente pelo ID (utiliza busca recursiva no DAO/utilitário)
 	private static void buscarCliente() {
 		try {
 			int id = lerInteiro("Informe o ID do cliente: ");
@@ -185,7 +161,6 @@ public class Main {
 		}
 	}
 
-	// Atualiza os dados de um cliente existente
 	private static void atualizarCliente() {
 		try {
 			int id = lerInteiro("Informe o ID do cliente para atualizar: ");
@@ -210,7 +185,6 @@ public class Main {
 		}
 	}
 
-	// Remove um cliente pelo ID
 	private static void removerCliente() {
 		try {
 			int id = lerInteiro("Informe o ID do cliente para remover: ");
@@ -225,14 +199,25 @@ public class Main {
 		}
 	}
 
-	// ========================= PRODUTOS =========================
+	// ================= PRODUTOS =================
 
-	// Controla o submenu de produtos
+	private static void mostrarSubmenuProdutos() {
+		System.out.println("PRODUTOS");
+		System.out.println("-------------\n"
+				+ "1 - Cadastrar\n"
+				+ "2 - Listar todos\n"
+				+ "3 - Buscar por ID\n"
+				+ "4 - Atualizar\n"
+				+ "5 - Remover\n"
+				+ "6 - Filtrar por categoria\n"
+				+ "0 - Voltar");
+	}
+
 	private static void menuProdutos() {
 		int opcao;
 		do {
-			mostrarSubmenu("PRODUTOS");
-			opcao = Recursivo.lerOpcaoRecursivo(SC, 0, 5, "Escolha uma opção: ");
+			mostrarSubmenuProdutos();
+			opcao = lerOpcao(0, 6, "Escolha uma opção: ");
 			switch (opcao) {
 			case 1:
 				cadastrarProduto();
@@ -249,6 +234,9 @@ public class Main {
 			case 5:
 				removerProduto();
 				break;
+			case 6:
+				listarProdutosPorCategoria();
+				break;
 			case 0:
 				System.out.println("Voltando ao menu principal...");
 				break;
@@ -258,7 +246,6 @@ public class Main {
 		} while (opcao != 0);
 	}
 
-	// Cadastra um novo produto
 	private static void cadastrarProduto() {
 		try {
 			System.out.println("\n--- Cadastro de Produto ---");
@@ -285,7 +272,6 @@ public class Main {
 		}
 	}
 
-	// Lista todos os produtos cadastrados
 	private static void listarProdutos() {
 		List<Produto> produtos = ProdutoDao.readAll();
 		if (produtos.isEmpty()) {
@@ -298,7 +284,6 @@ public class Main {
 		}
 	}
 
-	// Busca um produto pelo ID
 	private static void buscarProduto() {
 		try {
 			int id = lerInteiro("Informe o ID do produto: ");
@@ -311,7 +296,6 @@ public class Main {
 		}
 	}
 
-	// Atualiza os dados de um produto existente
 	private static void atualizarProduto() {
 		try {
 			int id = lerInteiro("Informe o ID do produto para atualizar: ");
@@ -338,7 +322,6 @@ public class Main {
 		}
 	}
 
-	// Remove um produto pelo ID
 	private static void removerProduto() {
 		try {
 			int id = lerInteiro("Informe o ID do produto para remover: ");
@@ -353,14 +336,33 @@ public class Main {
 		}
 	}
 
-	// ========================= LOJAS =========================
+	private static void listarProdutosPorCategoria() {
+		System.out.print("Informe a categoria desejada: ");
+		String categoriaBusca = SC.nextLine().trim();
 
-	// Controla o submenu de lojas
+		List<Produto> produtos = ProdutoDao.readAll();
+		boolean encontrou = false;
+
+		System.out.println("\n--- Produtos da Categoria: " + categoriaBusca + " ---");
+		for (Produto p : produtos) {
+			if (p.getCategoria() != null && p.getCategoria().equalsIgnoreCase(categoriaBusca)) {
+				System.out.println(p);
+				encontrou = true;
+			}
+		}
+
+		if (!encontrou) {
+			System.out.println("Nenhum produto encontrado nesta categoria.");
+		}
+	}
+
+	// ================= LOJAS =================
+
 	private static void menuLojas() {
 		int opcao;
 		do {
 			mostrarSubmenu("LOJAS");
-			opcao = Recursivo.lerOpcaoRecursivo(SC, 0, 5, "Escolha uma opção: ");
+			opcao = lerOpcao(0, 5, "Escolha uma opção: ");
 			switch (opcao) {
 			case 1:
 				cadastrarLoja();
@@ -386,7 +388,6 @@ public class Main {
 		} while (opcao != 0);
 	}
 
-	// Cadastra uma nova loja
 	private static void cadastrarLoja() {
 		try {
 			System.out.println("\n--- Cadastro de Loja ---");
@@ -409,7 +410,6 @@ public class Main {
 		}
 	}
 
-	// Lista todas as lojas cadastradas
 	private static void listarLojas() {
 		List<Loja> lojas = LojaDao.readAll();
 		if (lojas.isEmpty()) {
@@ -422,7 +422,6 @@ public class Main {
 		}
 	}
 
-	// Busca uma loja pelo ID
 	private static void buscarLoja() {
 		try {
 			int id = lerInteiro("Informe o ID da loja: ");
@@ -435,7 +434,6 @@ public class Main {
 		}
 	}
 
-	// Atualiza os dados de uma loja existente
 	private static void atualizarLoja() {
 		try {
 			int id = lerInteiro("Informe o ID da loja para atualizar: ");
@@ -458,7 +456,6 @@ public class Main {
 		}
 	}
 
-	// Remove uma loja pelo ID
 	private static void removerLoja() {
 		try {
 			int id = lerInteiro("Informe o ID da loja para remover: ");
@@ -473,26 +470,27 @@ public class Main {
 		}
 	}
 
-	// ========================= VENDAS =========================
+	// ================= VENDAS =================
 
-	// Exibe o submenu de vendas (inclui cálculo recursivo do total)
 	private static void mostrarSubmenuVendas() {
-		System.out.println("\n---------- VENDAS ----------");
-		System.out.println("1 - Cadastrar");
-		System.out.println("2 - Listar");
-		System.out.println("3 - Buscar");
-		System.out.println("4 - Atualizar");
-		System.out.println("5 - Remover");
-		System.out.println("6 - Calcular total das vendas (recursivo)");
-		System.out.println("0 - Voltar");
+		System.out.println("VENDAS");
+		System.out.println("-------------\n"
+				+ "1 - Cadastrar\n"
+				+ "2 - Listar todas\n"
+				+ "3 - Buscar por ID\n"
+				+ "4 - Atualizar\n"
+				+ "5 - Remover\n"
+				+ "6 - Calcular total das vendas\n"
+				+ "7 - Relatório: Vendas por cliente\n"
+				+ "8 - Relatório: Vendas por loja\n"
+				+ "0 - Voltar");
 	}
 
-	// Controla o submenu de vendas
 	private static void menuVendas() {
 		int opcao;
 		do {
 			mostrarSubmenuVendas();
-			opcao = Recursivo.lerOpcaoRecursivo(SC, 0, 6, "Escolha uma opção: ");
+			opcao = lerOpcao(0, 8, "Escolha uma opção: ");
 			switch (opcao) {
 			case 1:
 				cadastrarVenda();
@@ -510,7 +508,13 @@ public class Main {
 				removerVenda();
 				break;
 			case 6:
-				calcularTotalVendasRecursivo();
+				calcularTotalVendas();
+				break;
+			case 7:
+				listarVendasPorCliente();
+				break;
+			case 8:
+				listarVendasPorLoja();
 				break;
 			case 0:
 				System.out.println("Voltando ao menu principal...");
@@ -521,7 +525,6 @@ public class Main {
 		} while (opcao != 0);
 	}
 
-	// Cadastra uma nova venda
 	private static void cadastrarVenda() {
 		try {
 			System.out.println("\n--- Cadastro de Venda ---");
@@ -562,19 +565,18 @@ public class Main {
 		}
 	}
 
-	// Lista todas as vendas cadastradas (utiliza listagem recursiva do utilitário)
 	private static void listarVendas() {
 		List<Venda> vendas = VendaDao.readAll();
 		if (vendas.isEmpty()) {
 			System.out.println("Nenhuma venda cadastrada.");
 		} else {
 			System.out.println("\n--- Lista de Vendas ---");
-			// Uso de função recursiva para listagem das vendas
-			Recursivo.listarVendasRecursivo(vendas, 0);
+			for (Venda venda : vendas) {
+				System.out.println(venda);
+			}
 		}
 	}
 
-	// Busca uma venda pelo ID (busca recursiva no DAO/utilitário)
 	private static void buscarVenda() {
 		try {
 			int id = lerInteiro("Informe o ID da venda: ");
@@ -587,7 +589,6 @@ public class Main {
 		}
 	}
 
-	// Atualiza os dados de uma venda existente
 	private static void atualizarVenda() {
 		try {
 			int id = lerInteiro("Informe o ID da venda para atualizar: ");
@@ -626,7 +627,6 @@ public class Main {
 		}
 	}
 
-	// Remove uma venda pelo ID
 	private static void removerVenda() {
 		try {
 			int id = lerInteiro("Informe o ID da venda para remover: ");
@@ -641,42 +641,117 @@ public class Main {
 		}
 	}
 
-	// Calcula e exibe o total das vendas usando soma recursiva
-	private static void calcularTotalVendasRecursivo() {
+	private static void calcularTotalVendas() {
 		List<Venda> vendas = VendaDao.readAll();
-		// Uso de função recursiva para somar o valor total das vendas
-		double total = Recursivo.somarTotalVendasRecursivo(vendas, 0);
-		System.out.println("Total das vendas (soma recursiva): R$ " + String.format("%.2f", total));
+		double total = 0.0;
+		for (Venda venda : vendas) {
+			if (venda != null && venda.getProduto() != null) {
+				total += venda.getProduto().getPreco();
+			}
+		}
+		System.out.println("Total das vendas: R$ " + String.format("%.2f", total));
 	}
 
-	// ========================= LEITURAS AUXILIARES =========================
+	private static void listarVendasPorCliente() {
+		try {
+			int idCliente = lerInteiro("Informe o ID do cliente: ");
+			Cliente cliente = ClienteDao.readById(idCliente);
 
-	// Lê um número inteiro com tratamento de InputMismatchException (repetição até entrada válida)
+			List<Venda> vendas = VendaDao.readAll();
+			double totalCliente = 0.0;
+			boolean encontrou = false;
+
+			System.out.println("\n--- Histórico de Vendas: " + cliente.getNome() + " ---");
+			for (Venda venda : vendas) {
+				if (venda.getCliente() != null && venda.getCliente().getId() == idCliente) {
+					System.out.println(venda);
+					if (venda.getProduto() != null) {
+						totalCliente += venda.getProduto().getPreco();
+					}
+					encontrou = true;
+				}
+			}
+
+			if (!encontrou) {
+				System.out.println("Nenhuma venda encontrada para este cliente.");
+			} else {
+				System.out.println("Total gasto pelo cliente: R$ " + String.format("%.2f", totalCliente));
+			}
+		} catch (NaoEncontradoException e) {
+			System.out.println(e.getMessage());
+		} catch (Exception e) {
+			System.out.println("Erro ao gerar relatório por cliente: " + e.getMessage());
+		}
+	}
+
+	private static void listarVendasPorLoja() {
+		try {
+			int idLoja = lerInteiro("Informe o ID da loja: ");
+			Loja loja = LojaDao.readById(idLoja);
+
+			List<Venda> vendas = VendaDao.readAll();
+			double totalLoja = 0.0;
+			boolean encontrou = false;
+
+			System.out.println("\n--- Relatório de Vendas da Loja: " + loja.getNome() + " ---");
+			for (Venda venda : vendas) {
+				if (venda.getLoja() != null && venda.getLoja().getId() == idLoja) {
+					System.out.println(venda);
+					if (venda.getProduto() != null) {
+						totalLoja += venda.getProduto().getPreco();
+					}
+					encontrou = true;
+				}
+			}
+
+			if (!encontrou) {
+				System.out.println("Nenhuma venda registrada para esta loja.");
+			} else {
+				System.out.println("Total faturado pela loja: R$ " + String.format("%.2f", totalLoja));
+			}
+		} catch (NaoEncontradoException e) {
+			System.out.println(e.getMessage());
+		} catch (Exception e) {
+			System.out.println("Erro ao gerar relatório por loja: " + e.getMessage());
+		}
+	}
+
+	// ================= UTILITÁRIOS DE ENTRADA =================
+
+	private static int lerOpcao(int minimo, int maximo, String mensagem) {
+		while (true) {
+			int opcao = lerInteiro(mensagem);
+			if (opcao >= minimo && opcao <= maximo) {
+				return opcao;
+			}
+			System.out.println("Opção inválida! Informe um valor entre " + minimo + " e " + maximo + ".");
+		}
+	}
+
 	private static int lerInteiro(String mensagem) {
 		while (true) {
 			try {
 				System.out.print(mensagem);
 				int valor = SC.nextInt();
-				SC.nextLine(); // Consome a quebra de linha
+				SC.nextLine();
 				return valor;
 			} catch (InputMismatchException e) {
 				System.out.println("Entrada inválida! Digite um número inteiro.");
-				SC.nextLine(); // Limpa o buffer
+				SC.nextLine();
 			}
 		}
 	}
 
-	// Lê um número decimal com tratamento de InputMismatchException (repetição até entrada válida)
 	private static double lerDouble(String mensagem) {
 		while (true) {
 			try {
 				System.out.print(mensagem);
 				double valor = SC.nextDouble();
-				SC.nextLine(); // Consome a quebra de linha
+				SC.nextLine();
 				return valor;
 			} catch (InputMismatchException e) {
 				System.out.println("Entrada inválida! Digite um número válido (ex.: 10,5 ou 10.5 conforme locale).");
-				SC.nextLine(); // Limpa o buffer
+				SC.nextLine();
 			}
 		}
 	}

@@ -1,10 +1,12 @@
 package persistencia;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.FileReader;
-import java.io.FileWriter;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,136 +16,99 @@ import modelo.Cliente;
 import modelo.Loja;
 import modelo.Produto;
 import modelo.Venda;
-import util.Recursivo;
 
-/**
- * DAO responsável pela persistência de vendas em arquivo CSV.
- * Armazena IDs das entidades relacionadas e resolve as referências ao carregar.
- */
 public class VendaDao {
-	// Lista em memória com as vendas carregadas do arquivo
-	private static List<Venda> vendas = new ArrayList<Venda>();
-
-	/**
-	 * Carrega os dados de vendas do arquivo CSV para a memória.
-	 * Requer que clientes, produtos e lojas já estejam carregados para resolver referências.
-	 *
-	 * @throws IOException se ocorrer erro de leitura do arquivo
-	 */
-	public static void carregar() throws IOException {
-		vendas.clear();
-		Arquivos.inicializarDados();
-		try (BufferedReader reader = new BufferedReader(new FileReader(Arquivos.ARQ_VENDAS))) {
-			String linha;
-			while ((linha = reader.readLine()) != null) {
-				if (linha.trim().isEmpty()) {
-					continue;
-				}
-				String[] campos = linha.split(";", -1);
-				if (campos.length >= 4) {
-					int id = Integer.parseInt(campos[0].trim());
-					int clienteId = Integer.parseInt(campos[1].trim());
-					int produtoId = Integer.parseInt(campos[2].trim());
-					int lojaId = Integer.parseInt(campos[3].trim());
-
-					Cliente cliente = ClienteDao.buscarPorIdInterno(clienteId);
-					Produto produto = ProdutoDao.buscarPorIdInterno(produtoId);
-					Loja loja = null;
-					if (lojaId > 0) {
-						loja = LojaDao.buscarPorIdInterno(lojaId);
-					}
-
-					// Mantém a venda apenas se as referências obrigatórias existirem
-					if (cliente != null && produto != null) {
-						vendas.add(new Venda(id, cliente, produto, loja));
-					}
-				}
-			}
-		} catch (NumberFormatException e) {
-			throw new IOException("Erro ao converter dados do arquivo de vendas.", e);
-		}
-	}
-
-	/**
-	 * Salva todas as vendas da memória no arquivo CSV.
-	 *
-	 * @throws IOException se ocorrer erro de escrita no arquivo
-	 */
-	public static void salvar() throws IOException {
-		Arquivos.inicializarDados();
-		try (BufferedWriter writer = new BufferedWriter(new FileWriter(Arquivos.ARQ_VENDAS, false))) {
-			for (Venda v : vendas) {
-				int clienteId = (v.getCliente() != null) ? v.getCliente().getId() : 0;
-				int produtoId = (v.getProduto() != null) ? v.getProduto().getId() : 0;
-				int lojaId = (v.getLoja() != null) ? v.getLoja().getId() : 0;
-				writer.write(v.getId() + ";" + clienteId + ";" + produtoId + ";" + lojaId);
-				writer.newLine();
-			}
-		}
-	}
-
-	/**
-	 * Cadastra (create) uma nova venda e persiste no arquivo.
-	 */
-	public static void create(Venda venda) throws IOException, ValidacaoException {
-		validar(venda);
-		vendas.add(venda);
+	
+	public static boolean salvar(Venda v) {
 		try {
-			salvar();
-		} catch (IOException e) {
-			vendas.remove(venda);
-			throw e;
+			ObjectOutputStream out = new ObjectOutputStream(
+					new FileOutputStream(
+							Arquivos.raizVendas + v.getId() + ".txt"));
+			out.writeObject(v); // grava no arquivo individual
+			out.close();
+		} catch (FileNotFoundException e) {
+			System.out.println("arquivo não encontrado");			
+			e.printStackTrace();
+			return false;
+		} catch (IOException e) {	
+			System.out.println("Falha ao acessar o arquivo");
+			e.printStackTrace();
+			return false;
 		}
+		return true;	
 	}
-
-	/**
-	 * Retorna a lista de vendas cadastradas (read).
-	 */
-	public static List<Venda> readAll() {
+	
+	public static List<Venda> listar() {
+		List<Venda> vendas = new ArrayList<Venda>();
+		File dir = new File(Arquivos.raizVendas); // pasta de vendas
+		String[] arquivos = dir.list();
+		if (arquivos != null) {
+			for (String arquivo : arquivos) {
+				if (arquivo.endsWith(".txt")) {
+					Venda v = leArquivoVenda(arquivo);
+					if (v != null) {
+						vendas.add(v);
+					}
+				}
+			}
+		}
 		return vendas;
 	}
 
-	/**
-	 * Busca uma venda pelo ID utilizando busca recursiva.
-	 */
+	private static Venda leArquivoVenda(String arquivo) {
+		Venda v = null;
+		try {
+			ObjectInputStream in = new ObjectInputStream(
+					new FileInputStream(Arquivos.raizVendas + arquivo));
+			try {
+				v = (Venda) in.readObject();
+			} catch (ClassNotFoundException e) {
+				System.out.println("Classe não encontrada!");
+				e.printStackTrace();
+			}
+			in.close();
+		} catch (FileNotFoundException e) {
+			System.out.println("Arquivo não encontrado");
+			e.printStackTrace();
+		} catch (IOException e) {
+			System.out.println("Falha ao acessar arquivo");
+			e.printStackTrace();
+		}
+		return v;
+	}
+
+	public static void create(Venda venda) throws ValidacaoException {
+		validar(venda);
+		salvar(venda);
+	}
+
 	public static Venda readById(int id) throws NaoEncontradoException {
-		Venda encontrada = Recursivo.buscarVendaRecursivo(vendas, id, 0);
+		Venda encontrada = buscaPorId(id);
 		if (encontrada == null) {
 			throw new NaoEncontradoException("Venda com ID " + id + " não encontrada.");
 		}
 		return encontrada;
 	}
 
-	/**
-	 * Atualiza (update) os dados de uma venda existente e persiste no arquivo.
-	 */
-	public static void update(Venda vendaAtualizada) throws IOException, NaoEncontradoException, ValidacaoException {
+	public static void update(Venda vendaAtualizada) throws ValidacaoException {
 		validar(vendaAtualizada);
-		for (int i = 0; i < vendas.size(); i++) {
-			if (vendas.get(i).getId() == vendaAtualizada.getId()) {
-				vendas.set(i, vendaAtualizada);
-				salvar();
-				return;
-			}
-		}
-		throw new NaoEncontradoException("Venda com ID " + vendaAtualizada.getId() + " não encontrada.");
+		salvar(vendaAtualizada);
 	}
 
-	/**
-	 * Remove (delete) uma venda pelo ID e persiste no arquivo.
-	 */
-	public static void delete(int id) throws IOException, NaoEncontradoException {
-		Venda encontrada = readById(id);
-		vendas.remove(encontrada);
-		try {
-			salvar();
-		} catch (IOException e) {
-			vendas.add(encontrada);
-			throw e;
-		}
+	public static boolean deletar(int id) {
+		File arquivo = new File(Arquivos.raizVendas + id + ".txt");
+		return arquivo.delete();
+	}
+	
+	public static void delete(int id) throws NaoEncontradoException {
+		readById(id);
+		deletar(id);
 	}
 
-	// Valida os dados obrigatórios da venda
+	public static Venda buscaPorId(int id) {
+		return leArquivoVenda(id + ".txt");
+	}
+
 	private static void validar(Venda venda) throws ValidacaoException {
 		if (venda == null) {
 			throw new ValidacaoException("Venda inválida.");
