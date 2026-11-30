@@ -13,26 +13,44 @@ import java.util.List;
 import modelo.Cliente;
 
 public class ClienteDao {
-	public static boolean salvar(Cliente cliente) {
-		try {
-			ObjectOutputStream out = new ObjectOutputStream(
-					new FileOutputStream(
-							Arquivos.raizClientes + cliente.getId() + ".txt"));
-			out.writeObject(cliente);// grava no arquivo
-			out.close();
-		} catch (FileNotFoundException e) {
-			System.out.println("arquivo não encontrado");
-			e.printStackTrace();
-			return false;
-		} catch (IOException e) {
-			System.out.println("Falha ao acessar o arquivo");
-			e.printStackTrace();
-			return false;
-		}
-		return true;
-	}
 
-	public static List<Cliente> listar() {
+
+		public static boolean salvar(Cliente cliente) {
+			try {
+				// Verifica se a pasta existe
+				File pasta = new File(Arquivos.raizClientes);
+
+				// Cria a pasta caso não exista
+				if (!pasta.exists()) {
+					pasta.mkdirs();
+				}
+
+				// Salva o cliente
+				ObjectOutputStream out = new ObjectOutputStream(
+						new FileOutputStream(
+								Arquivos.raizClientes + cliente.getId() + ".txt"
+						)
+				);
+
+				out.writeObject(cliente);
+				out.close();
+
+			} catch (FileNotFoundException e) {
+				System.out.println("Arquivo não encontrado");
+				e.printStackTrace();
+				return false;
+
+			} catch (IOException e) {
+				System.out.println("Falha ao acessar o arquivo");
+				e.printStackTrace();
+				return false;
+			}
+
+			return true;
+		}
+
+
+		public static List<Cliente> listar() {
 		List<Cliente> lista = new ArrayList<Cliente>();
 		File dir = new File(Arquivos.raizClientes); // pasta
 		String[] arquivos = dir.list();
