@@ -10,14 +10,17 @@ import persistencia.Arquivos;
 import persistencia.ClienteDao;
 import persistencia.ProdutoDao;
 import persistencia.VendaDao;
-
+import menus.MenuPrincipal;
+import menus.MenuCliente;
+import menus.MenuProduto;
+import menus.MenuVenda;
 public class Main {
 
 	public static void main(String[] args) {
 		int opcao;
 		Scanner sc = new Scanner(System.in);
 		do {
-			menuPrincipal();
+			MenuPrincipal.exibir();
 			opcao = sc.nextInt();
 			switch (opcao) {
 				case 1:// clientes
@@ -42,14 +45,14 @@ public class Main {
 
 	}
 
-	// ------------------------ CLIENTES ------------------------
+
+
 
 	private static void controllerCliente() {
 		Scanner sc = new Scanner(System.in);
 		int opcao;
 		do {
-			System.out.println("CLIENTES");
-			menuSecundario();
+			MenuCliente.exibir();
 			opcao = sc.nextInt();
 			switch (opcao) {
 				case 1:// cadastrar
@@ -105,7 +108,7 @@ public class Main {
 
 			}
 		} while (opcao != 6);
-	}// fim controllerCliente
+	}
 
 	private static void imprimeClientes(List<Cliente> clientes) {
 		for (Cliente c : clientes) {
@@ -117,7 +120,7 @@ public class Main {
 		Scanner sc = new Scanner(System.in);
 		Cliente c = new Cliente();
 
-		int idCliente = Arquivos.lerId("clientes");// puxa automático
+		int idCliente = Arquivos.lerId("clientes");
 		idCliente++;
 		c.setId(idCliente);
 		System.out.print("Nome: ");
@@ -137,10 +140,9 @@ public class Main {
 		} while (telefone.length() != 11);
 		c.setTelefone(telefone);
 
-		return c;// retorna o cliente c preenchido
+		return c;
 	}
 
-	// busca recursiva: olha a posição i, se não for chama de novo na i+1
 	private static Cliente buscaRecursiva(List<Cliente> lista, int id, int i) {
 		if (i >= lista.size()) {
 			return null;
@@ -151,17 +153,16 @@ public class Main {
 		return buscaRecursiva(lista, id, i + 1);
 	}
 
-	// ------------------------ PRODUTOS ------------------------
 
 	private static void controllerProduto() {
 		Scanner sc = new Scanner(System.in);
 		int opcao;
 		do {
-			System.out.println("PRODUTOS");
-			menuSecundario();
+		MenuProduto.exibir();
+
 			opcao = sc.nextInt();
 			switch (opcao) {
-				case 1:// cadastrar
+				case 1:
 					Produto produto = preencheProduto();
 					if (ProdutoDao.salvar(produto)) {
 						Arquivos.incrementaId("produtos");
@@ -169,11 +170,11 @@ public class Main {
 					} else
 						System.out.println("Falha ao salvar o produto!");
 					break;
-				case 2:// listar
+				case 2:
 					List<Produto> produtos = ProdutoDao.listar();
 					imprimeProdutos(produtos);
 					break;
-				case 3:// buscar
+				case 3:
 					System.out.print("Id do produto: ");
 					int idBusca = sc.nextInt();
 					Produto achado = ProdutoDao.buscaPorId(idBusca);
@@ -239,20 +240,18 @@ public class Main {
 		System.out.print("Quantidade em estoque: ");
 		p.setQuantidadeEstoque(Integer.parseInt(sc.nextLine()));
 
-		return p;// retorna o produto p preenchido
+		return p;
 	}
 
-	// ------------------------ VENDAS ------------------------
 
 	private static void controllerVenda() {
 		Scanner sc = new Scanner(System.in);
 		int opcao;
 		do {
-			System.out.println("VENDAS");
-			menuSecundario();
+			MenuVenda.exibir();
 			opcao = sc.nextInt();
 			switch (opcao) {
-				case 1:// cadastrar
+				case 1:
 					Venda venda = preencheVenda();
 					if (venda != null) {
 						if (VendaDao.salvar(venda)) {
@@ -262,11 +261,11 @@ public class Main {
 							System.out.println("Falha ao salvar a venda!");
 					}
 					break;
-				case 2:// listar
+				case 2://
 					List<Venda> vendas = VendaDao.listar();
 					imprimeVendas(vendas);
 					break;
-				case 3:// buscar
+				case 3:
 					System.out.print("Id da venda: ");
 					int idBusca = sc.nextInt();
 					Venda achada = VendaDao.buscaPorId(idBusca);
@@ -285,7 +284,7 @@ public class Main {
 						System.out.println("Digite os novos dados:");
 						Venda nova = preencheVenda();
 						if (nova != null) {
-							nova.setId(idAtualiza);// mantém o mesmo id
+							nova.setId(idAtualiza);
 							if (VendaDao.atualizar(nova)) {
 								System.out.println("Venda atualizada!");
 							} else
@@ -293,7 +292,7 @@ public class Main {
 						}
 					}
 					break;
-				case 5:// deletar
+				case 5:
 					System.out.print("Id da venda que quer deletar: ");
 					int idDeleta = sc.nextInt();
 					if (VendaDao.deletar(idDeleta)) {
@@ -301,14 +300,14 @@ public class Main {
 					} else
 						System.out.println("Não foi possível deletar!");
 					break;
-				case 6:// voltar
+				case 6:
 					break;
 				default:
 					System.out.println("Opção inválida!");
 
 			}
 		} while (opcao != 6);
-	}// fim controllerVenda
+	}
 
 	private static void imprimeVendas(List<Venda> vendas) {
 		for (Venda v : vendas) {
@@ -343,22 +342,6 @@ public class Main {
 		return v;
 	}
 
-	public static void menuPrincipal() {
-		System.out.println("------------\n"
-				+ "1 - Clientes\n"
-				+ "2 - Produtos\n"
-				+ "3 - Vendas\n"
-				+ "4 - Resetar\n"
-				+ "5 - Sair");
-	}
 
-	public static void menuSecundario() {
-		System.out.println("-------------\n"
-				+ "1 - Cadastrar\n"
-				+ "2 - Listar\n"
-				+ "3 - Buscar \n"
-				+ "4 - Atualizar\n"
-				+ "5 - Deletar\n"
-				+ "6 - Voltar");
-	}
+
 }

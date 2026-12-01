@@ -83,6 +83,10 @@ public class LojaDao {
 	}
 
 	public static Loja buscaPorId(int id) {
+		File arquivo = new File(Arquivos.raizLojas + id + ".txt");
+		if (!arquivo.exists()) {
+			return null;
+		}
 		return leArquivoLoja(id + ".txt");
 	}
 }

@@ -95,6 +95,10 @@ public class ClienteDao {
 	}
 
 	public static Cliente buscaPorId(int id) {
+		File arquivo = new File(Arquivos.raizClientes + id + ".txt");
+		if (!arquivo.exists()) {
+			return null;
+		}
 		return leArquivoCliente(id + ".txt");
 	}
-}
+	}

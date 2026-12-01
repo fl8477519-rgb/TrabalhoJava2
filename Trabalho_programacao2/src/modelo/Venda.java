@@ -1,7 +1,9 @@
 package modelo;
 
 
-public class Venda {
+import java.io.Serializable;
+
+public class Venda implements Serializable {
 	
 	private int id;
 	

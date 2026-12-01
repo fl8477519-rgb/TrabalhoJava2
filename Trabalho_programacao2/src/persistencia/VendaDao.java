@@ -14,24 +14,40 @@ import modelo.Venda;
 
 public class VendaDao {
 	public static boolean salvar(Venda venda) {
-		try {
-			ObjectOutputStream out = new ObjectOutputStream(
-					new FileOutputStream(
-							Arquivos.raizVendas + venda.getId() + ".txt"));
-			out.writeObject(venda);// grava no arquivo
-			out.close();
-		} catch (FileNotFoundException e) {
-			System.out.println("arquivo não encontrado");
-			e.printStackTrace();
-			return false;
-		} catch (IOException e) {
-			System.out.println("Falha ao acessar o arquivo");
-			e.printStackTrace();
-			return false;
-		}
-		return true;
-	}
 
+			try {
+				// Verifica se a pasta existe
+				File pasta = new File(Arquivos.raizVendas);
+
+				// Cria a pasta caso não exista
+				if (!pasta.exists()) {
+					pasta.mkdirs();
+				}
+
+				// Salva o cliente
+				ObjectOutputStream out = new ObjectOutputStream(
+						new FileOutputStream(
+								Arquivos.raizVendas + venda.getId() + ".txt"
+						)
+				);
+
+				out.writeObject(venda);
+				out.close();
+
+			} catch (FileNotFoundException e) {
+				System.out.println("Arquivo não encontrado");
+				e.printStackTrace();
+				return false;
+
+			} catch (IOException e) {
+				System.out.println("Falha ao acessar o arquivo");
+				e.printStackTrace();
+				return false;
+			}
+
+			return true;
+
+	}
 	public static List<Venda> listar() {
 		List<Venda> lista = new ArrayList<Venda>();
 		File dir = new File(Arquivos.raizVendas); // pasta
@@ -77,6 +93,11 @@ public class VendaDao {
 	}
 
 	public static Venda buscaPorId(int id) {
+		File arquivo = new File(Arquivos.raizVendas+ id + ".txt");
+		if (!arquivo.exists()) {
+			return null;
+		}
 		return leArquivoVenda(id + ".txt");
+
 	}
 }

@@ -1,10 +1,11 @@
 package modelo;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
 
-public class Loja {
+public class Loja  implements Serializable {
 	
 	private int id;
 	

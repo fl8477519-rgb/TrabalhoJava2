@@ -15,6 +15,14 @@ import modelo.Produto;
 public class ProdutoDao {
 	public static boolean salvar(Produto produto) {
 		try {
+			// verifica se a pasta existe
+			File pasta = new File(Arquivos.raizProdutos);
+
+			// cria a pasta se não existir
+			if (!pasta.exists()) {
+				pasta.mkdirs();
+			}
+
 			ObjectOutputStream out = new ObjectOutputStream(
 					new FileOutputStream(
 							Arquivos.raizProdutos + produto.getId() + ".txt"));
@@ -31,11 +39,13 @@ public class ProdutoDao {
 		}
 		return true;
 	}
-
 	public static List<Produto> listar() {
 		List<Produto> lista = new ArrayList<Produto>();
 		File dir = new File(Arquivos.raizProdutos); // pasta
 		String[] arquivos = dir.list();
+		if (arquivos == null) {
+			return lista;
+		}
 		for (String arquivo : arquivos) {
 			Produto produto = leArquivoProduto(arquivo);
 			if (produto != null) {
@@ -77,6 +87,11 @@ public class ProdutoDao {
 	}
 
 	public static Produto buscaPorId(int id) {
+		File arquivo = new File(Arquivos.raizProdutos + id + ".txt");
+		if (!arquivo.exists()) {
+			return null;
+		}
 		return leArquivoProduto(id + ".txt");
+
 	}
 }
