@@ -4,111 +4,257 @@ import java.util.List;
 import java.util.Scanner;
 
 import modelo.Cliente;
+import modelo.Loja;
 import modelo.Produto;
 import modelo.Venda;
-import persistencia.Arquivos;
-import persistencia.ClienteDao;
-import persistencia.ProdutoDao;
-import persistencia.VendaDao;
+import persistencia.*;
 import menus.MenuPrincipal;
 import menus.MenuCliente;
 import menus.MenuProduto;
 import menus.MenuVenda;
+import menus.MenuLoja;
 public class Main {
 
 	public static void main(String[] args) {
 		int opcao;
 		Scanner sc = new Scanner(System.in);
 		do {
-			MenuPrincipal.exibir();
+			MenuPrincipal.menuPrincipal();
 			opcao = sc.nextInt();
 			switch (opcao) {
-				case 1:// clientes
+				case 1:
 					controllerCliente();
 					break;
-				case 2:// produtos
+
+				case 2:
 					controllerProduto();
 					break;
-				case 3:// vendas
+
+				case 3:
 					controllerVenda();
 					break;
-				case 4:// Resetar ou inicializar a loja
+
+				case 4:
+					controllerLoja();
+					break;
+
+				case 5:
 					Arquivos.resetarInicializarLoja();
 					break;
-				case 5:// Saída
+
+				case 6:
 					System.out.println("Saindo...");
 					break;
+
 				default:
-					System.out.println("Opção inválida! ");
+					System.out.println("Opção inválida!");
 			}
-		} while (opcao != 5);
+		} while (opcao != 6);
 
 	}
 
 
 
+	private static void controllerLoja() {
 
+		Scanner sc = new Scanner(System.in);
+		int opcao = 0;
+
+		do {
+			MenuLoja.exibir();
+			if (sc.hasNextInt()) {
+				opcao = sc.nextInt();
+				sc.nextLine();
+			} else {
+				System.out.println("Digite apenas números!");
+				sc.nextLine();
+				continue;
+			}
+			switch (opcao) {
+
+				case 1:
+					Loja loja = preencheLoja();
+
+					if (LojaDao.salvar(loja)) {
+						Arquivos.incrementaId("lojas");
+						System.out.println("Loja cadastrada com sucesso!");
+					} else {
+						System.out.println("Falha ao cadastrar loja!");
+					}
+					break;
+
+				case 2:
+					List<Loja> lojas = LojaDao.listar();
+					imprimeLojas(lojas);
+					break;
+
+				case 3:
+					System.out.print("Id da loja: ");
+					int idBusca = sc.nextInt();
+
+					Loja achada = LojaDao.buscaPorId(idBusca);
+
+					if (achada == null) {
+						System.out.println("Loja não encontrada!");
+					} else {
+						System.out.println(achada);
+					}
+					break;
+
+				case 4:
+					System.out.print("Id da loja que deseja atualizar: ");
+					int idAtualiza = sc.nextInt();
+					sc.nextLine();
+
+					if (LojaDao.buscaPorId(idAtualiza) == null) {
+						System.out.println("Loja não encontrada!");
+					} else {
+						Loja nova = preencheLoja();
+						nova.setId(idAtualiza);
+
+						if (LojaDao.atualizar(nova)) {
+							System.out.println("Loja atualizada!");
+						} else {
+							System.out.println("Falha ao atualizar!");
+						}
+					}
+					break;
+
+				case 5:
+					System.out.print("Id da loja que deseja deletar: ");
+					int idDeleta = sc.nextInt();
+
+					if (LojaDao.deletar(idDeleta)) {
+						System.out.println("Loja deletada!");
+					} else {
+						System.out.println("Não foi possível deletar!");
+					}
+					break;
+
+				case 6:
+					System.out.println("Voltando ao menu principal...");
+					break;
+
+				default:
+					System.out.println("Opção inválida!");
+			}
+
+		} while (opcao != 6);
+	}
+
+
+	private static void imprimeLojas(List<Loja> lojas) {
+
+		for (Loja l : lojas) {
+			System.out.println(l);
+		}
+	}
+
+
+	private static Loja preencheLoja() {
+
+
+		Scanner sc = new Scanner(System.in);
+		Loja loja = new Loja();
+
+		int idLoja = Arquivos.lerId("lojas");
+		idLoja++;
+
+		loja.setId(idLoja);
+
+		System.out.print("Nome: ");
+		loja.setNome(sc.nextLine());
+
+		System.out.print("Endereço: ");
+		loja.setEndereco(sc.nextLine());
+
+		return loja;
+	}
 	private static void controllerCliente() {
+
 		Scanner sc = new Scanner(System.in);
 		int opcao;
+
 		do {
 			MenuCliente.exibir();
+
 			opcao = sc.nextInt();
+			sc.nextLine();
+
 			switch (opcao) {
-				case 1:// cadastrar
+
+				case 1:
 					Cliente cliente = preencheCliente();
+
 					if (ClienteDao.salvar(cliente)) {
 						Arquivos.incrementaId("clientes");
-						System.out.println("Cliente salvo com sucesso!");
-					} else
-						System.out.println("Falha ao salvar o cliente!");
+						System.out.println("Cliente cadastrado com sucesso!");
+					} else {
+						System.out.println("Falha ao cadastrar cliente!");
+					}
 					break;
-				case 2:// listar
+
+				case 2:
 					List<Cliente> clientes = ClienteDao.listar();
 					imprimeClientes(clientes);
 					break;
-				case 3:// buscar
+
+				case 3:
 					System.out.print("Id do cliente: ");
 					int idBusca = sc.nextInt();
-					// busca recursiva na lista
-					Cliente achado = buscaRecursiva(ClienteDao.listar(), idBusca, 0);
+
+					Cliente achado = ClienteDao.buscaPorId(idBusca);
+
 					if (achado == null) {
 						System.out.println("Cliente não encontrado!");
 					} else {
-						System.out.println(achado.toString());
+						System.out.println(achado);
 					}
 					break;
-				case 4:// atualizar
-					System.out.print("Id do cliente que quer atualizar: ");
+
+				case 4:
+					System.out.print("Id do cliente que deseja atualizar: ");
 					int idAtualiza = sc.nextInt();
+					sc.nextLine();
+
 					if (ClienteDao.buscaPorId(idAtualiza) == null) {
 						System.out.println("Cliente não encontrado!");
 					} else {
-						System.out.println("Digite os novos dados:");
 						Cliente novo = preencheCliente();
-						novo.setId(idAtualiza);// mantém o mesmo id
+						novo.setId(idAtualiza);
+
 						if (ClienteDao.atualizar(novo)) {
 							System.out.println("Cliente atualizado!");
-						} else
+						} else {
 							System.out.println("Falha ao atualizar!");
+						}
 					}
 					break;
-				case 5:// deletar
-					System.out.print("Id do cliente que quer deletar: ");
+
+				case 5:
+					System.out.print("Id do cliente que deseja deletar: ");
 					int idDeleta = sc.nextInt();
+
 					if (ClienteDao.deletar(idDeleta)) {
 						System.out.println("Cliente deletado!");
-					} else
+					} else {
 						System.out.println("Não foi possível deletar!");
+					}
 					break;
-				case 6:// voltar
+
+				case 6:
+					System.out.println("Voltando ao menu principal...");
 					break;
+
 				default:
 					System.out.println("Opção inválida!");
-
 			}
+
 		} while (opcao != 6);
 	}
+
+
+
 
 	private static void imprimeClientes(List<Cliente> clientes) {
 		for (Cliente c : clientes) {
@@ -158,7 +304,7 @@ public class Main {
 		Scanner sc = new Scanner(System.in);
 		int opcao;
 		do {
-		MenuProduto.exibir();
+			MenuProduto.exibir();
 
 			opcao = sc.nextInt();
 			switch (opcao) {
@@ -341,7 +487,7 @@ public class Main {
 
 		return v;
 	}
-
-
-
 }
+
+
+

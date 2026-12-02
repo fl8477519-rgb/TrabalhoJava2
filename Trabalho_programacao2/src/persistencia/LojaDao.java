@@ -1,40 +1,42 @@
 package persistencia;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 
 import modelo.Loja;
 
-public class LojaDao {
+public class LojaDao implements Serializable {
 
-	public static boolean salvar(Loja l) {
-		try {
-			ObjectOutputStream out =
-					new ObjectOutputStream(
-							new FileOutputStream(
-									Arquivos.raizLojas + l.getId() + ".txt"));
-			out.writeObject(l); // grava no arquivo
-			out.close();
-		} catch (FileNotFoundException e) {
-			System.out.println("Arquivo não encontrado");
-			e.printStackTrace();
-			return false;
-		} catch (IOException e) {
-			System.out.println("Falha ao acessar o arquivo");
-			e.printStackTrace();
-			return false;
+	public static boolean salvar (Loja l) {
+			try {
+				File diretorio = new File(Arquivos.raizLojas);
+				// Verifica se a pasta existe
+				if (!diretorio.exists()) {
+					diretorio.mkdirs();
+				}
+				ObjectOutputStream out =
+						new ObjectOutputStream(
+								new FileOutputStream(
+										Arquivos.raizLojas + l.getId() + ".txt"));
+				out.writeObject(l);
+				out.close();
+
+			} catch (FileNotFoundException e) {
+				System.out.println("Arquivo não encontrado");
+				e.printStackTrace();
+				return false;
+
+			} catch (IOException e) {
+				System.out.println("Falha ao acessar o arquivo");
+				e.printStackTrace();
+				return false;
+			}
+
+			return true;
 		}
-		return true;
-	}
 
-	public static List<Loja> listar() {
+		public static List<Loja> listar() {
 		List<Loja> lojas = new ArrayList<Loja>();
 		File dir = new File(Arquivos.raizLojas); // pasta de lojas
 		String[] arquivos = dir.list();

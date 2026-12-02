@@ -118,7 +118,7 @@ public class Arquivos {
 	}
 
 	public static void resetarInicializar() {
-		// TODO Auto-generated method stub
-		throw new UnsupportedOperationException("Unimplemented method 'resetarInicializar'");
+
+		resetarInicializarLoja();
 	}
 }
